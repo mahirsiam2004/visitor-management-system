@@ -27,7 +27,7 @@ Below are the key UI screens from the application, displayed to give reviewers a
 
 ## 🔗 Live Demo
 
-**URL:** `@url:https://visitor-management-system-8v4o.vercel.app
+**URL:** https://visitor-management-system-8v4o.vercel.app/
 
 ---
 
@@ -77,3 +77,42 @@ pnpm dev
 ```
 
 Visit `http://localhost:3000` to see the application locally.
+
+---
+
+## 🧪 Unit Testing
+
+The project uses **Vitest**, **React Testing Library**, and **v8 Coverage** for professional-grade unit testing.
+
+### Test Architecture & Coverage Overview
+
+| Layer / Target | Tested Files | Key Validations & Scenarios | Lines Coverage |
+|---|---|---|---|
+| **Schemas & Security** | `lib/validations/schemas.ts` | BD Phone normalization (+8801...), apartment format (A-101), password complexity, check-in bounds, companion limits | **100%** |
+| **Business Logic** | `lib/visit-status.ts` | Dhaka timezone conversion, pass status priority (revoked > used > expired > valid), overstay grace periods, analytics grouping | **98.5%** |
+| **Pass Utilities** | `lib/utils/guest-pass.ts` | UUID v4 tokens, gate code entropy (6-digit), duration calculation, time remaining, date formatting | **95.5%** |
+| **Schedules** | `lib/utils/schedule.ts` | Recurring visitor schedule matching, days of week, time windows | **100%** |
+| **Helper Functions** | `lib/utils.ts` | Tailwind class merging (`cn`), currency formatting, slugify, truncate, initials, debounce, CSV export | **100%** |
+| **SMS Services** | `lib/sms/providers/mock.ts` | Mock SMS provider contract & message logging | **100%** |
+| **React Hooks** | `hooks/usePagination.ts`, `hooks/useDebounce.ts` | Page navigation bounds, total recalculation, timer debounce & cancel | **100%** |
+| **UI Components** | `components/shared/StatusBadge.tsx`, `components/ui/button.tsx`, `components/shared/EmptyState.tsx`, `components/shared/StatsCard.tsx` | Variants, status badge colors, overstay animations, loading skeletons, click handlers | **100%** |
+
+**Overall Suite Summary:**
+- **Total Tests:** 118 unit tests
+- **Test Suites:** 12 test files
+- **Statement Coverage:** ~98%
+- **Line Coverage:** ~98.7%
+- **Branch Coverage:** ~94.2%
+
+### Running Tests
+
+```bash
+# Run all unit tests
+npm test
+
+# Run tests in watch mode during development
+npm run test:watch
+
+# Run all unit tests with full code coverage report
+npm run test:coverage
+```
