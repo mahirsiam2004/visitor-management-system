@@ -11,6 +11,10 @@ import type {
   ComputedPassStatus,
   EntryLogStatus,
 } from '@/types'
+import { passLifecycleManager } from '@/lib/services/PassLifecycleManager'
+import { visitStatusManager, type VisitStatusResult } from '@/lib/services/VisitStatusManager'
+
+export type { VisitStatusResult }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -108,30 +112,10 @@ export function formatDate(utcIso: string | null | undefined): string {
 export function computePassStatus(
   pass: Pick<GuestPass, 'status' | 'expiry_time' | 'valid_from' | 'allowed_persons' | 'entered_count'>
 ): ComputedPassStatus {
-  if (pass.status === 'revoked') return 'revoked'
-  // used_up: all allowed entries have been admitted
-  if (pass.allowed_persons > 0 && pass.entered_count >= pass.allowed_persons) return 'used'
-  if (pass.status === 'expired') return 'expired'
-  if (new Date(pass.expiry_time) < new Date()) return 'expired'
-  // upcoming: now is before valid_from
-  if (pass.valid_from && new Date(pass.valid_from) > new Date()) return 'valid' // treat as "upcoming" — still show valid badge, caller can check
-  return 'valid'
+  return passLifecycleManager.computePassStatus(pass)
 }
 
 // ─── Entry / visit status ─────────────────────────────────────────────────────
-
-export interface VisitStatusResult {
-  /** Whether the visitor is currently inside (exit_time IS NULL) */
-  isInside: boolean
-  /** Whether the visitor is overstaying (inside AND now > expected_exit_at + grace) */
-  isOverstay: boolean
-  /** Minutes the visitor is over the expected exit time (>0 if overstay) */
-  overstayMinutes: number
-  /** Human-readable "Over by X" string — never "0 min over" */
-  overstayLabel: string
-  /** Whether a Check Out button should be shown */
-  showCheckOut: boolean
-}
 
 /**
  * Compute visit status for a single entry log.
@@ -142,33 +126,7 @@ export function computeVisitStatus(
   log: Pick<EntryLog, 'exit_time' | 'expected_exit_at' | 'status'>,
   graceMin: number = DEFAULT_OVERSTAY_GRACE_MINUTES
 ): VisitStatusResult {
-  const isInside = !log.exit_time
-  let isOverstay = false
-  let overstayMinutes = 0
-  let overstayLabel = ''
-
-  if (isInside && log.expected_exit_at) {
-    const now = Date.now()
-    const expectedMs = new Date(log.expected_exit_at).getTime()
-    const graceMs = graceMin * 60_000
-    const overMs = now - expectedMs - graceMs
-
-    if (overMs > 0) {
-      isOverstay = true
-      overstayMinutes = Math.floor((now - expectedMs) / 60_000) // total minutes over expected (not just beyond grace)
-      // Never show "0 min over"
-      if (overstayMinutes < 1) overstayMinutes = 1
-      overstayLabel = `Over by ${formatDurationMinutes(overstayMinutes)}`
-    }
-  }
-
-  return {
-    isInside,
-    isOverstay,
-    overstayMinutes,
-    overstayLabel,
-    showCheckOut: isInside, // show for both inside and overstay
-  }
+  return visitStatusManager.computeVisitStatus(log, graceMin)
 }
 
 // ─── Dashboard aggregations ───────────────────────────────────────────────────

@@ -115,4 +115,21 @@ npm run test:watch
 
 # Run all unit tests with full code coverage report
 npm run test:coverage
+
+# Run White-Box Basis Path tests only
+npx vitest run __tests__/unit/white-box/white-box-testing.test.ts
 ```
+
+---
+
+## 🔬 White Box Testing (CFG & Cyclomatic Complexity)
+
+Formal White Box Testing (Control Flow Graph & Basis Path Testing) was conducted on three core domain classes:
+
+1. **`VisitStatusManager`** (`lib/services/VisitStatusManager.ts`): Overstay detection & visitor exit state machine ($V(G) = 4$, 4 Basis Paths).
+2. **`PassLifecycleManager`** (`lib/services/PassLifecycleManager.ts`): Guest pass authorization hierarchy state machine ($V(G) = 5$, 5 Basis Paths).
+3. **`RecurringSchedulePolicy`** (`lib/services/RecurringSchedulePolicy.ts`): Barrier gate recurring staff access evaluator ($V(G) = 5$, 5 Basis Paths).
+
+- **Full Academic Report:** [docs/WHITE_BOX_TESTING_REPORT.md](docs/WHITE_BOX_TESTING_REPORT.md)
+- **Basis Path Test Suite:** [__tests__/unit/white-box/white-box-testing.test.ts](__tests__/unit/white-box/white-box-testing.test.ts)
+- **Coverage on Service Classes:** **100% Statements, 100% Lines** (15/15 Basis Paths fully covered).
